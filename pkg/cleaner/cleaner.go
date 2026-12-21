@@ -2,6 +2,7 @@ package cleaner
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -75,6 +76,7 @@ func (c *DefaultCleaner) ValidateItemPath(item scanner.GameStorageItem) error {
 
 // DeleteItems permanently removes validated folders from disk and reports reclaimed space.
 func (c *DefaultCleaner) DeleteItems(items []scanner.GameStorageItem) (*DeletionReport, error) {
+	slog.Info("Starting item deletion batch", "count", len(items))
 	report := &DeletionReport{
 		DeletedItems: make([]scanner.GameStorageItem, 0, len(items)),
 		FailedItems:  make(map[string]error),
@@ -82,6 +84,7 @@ func (c *DefaultCleaner) DeleteItems(items []scanner.GameStorageItem) (*Deletion
 
 	for _, item := range items {
 		if err := c.ValidateItemPath(item); err != nil {
+			slog.Warn("Item validation failed", "app_id", item.AppID, "path", item.Path, "error", err)
 			report.FailedItems[item.AppID] = fmt.Errorf("validation error: %w", err)
 			continue
 		}
@@ -89,22 +92,32 @@ func (c *DefaultCleaner) DeleteItems(items []scanner.GameStorageItem) (*Deletion
 		// Ensure directory actually exists before deletion
 		info, err := os.Stat(item.Path)
 		if err != nil {
+			slog.Warn("Target does not exist", "app_id", item.AppID, "path", item.Path, "error", err)
 			report.FailedItems[item.AppID] = fmt.Errorf("target does not exist: %w", err)
 			continue
 		}
 		if !info.IsDir() {
+			slog.Warn("Target is not a directory", "app_id", item.AppID, "path", item.Path)
 			report.FailedItems[item.AppID] = fmt.Errorf("target is not a directory")
 			continue
 		}
 
 		if err := os.RemoveAll(item.Path); err != nil {
+			slog.Error("Failed to remove directory", "app_id", item.AppID, "path", item.Path, "error", err)
 			report.FailedItems[item.AppID] = fmt.Errorf("failed to remove directory: %w", err)
 			continue
 		}
 
+		slog.Info("Successfully removed directory", "app_id", item.AppID, "path", item.Path, "bytes", item.SizeBytes)
 		report.DeletedItems = append(report.DeletedItems, item)
 		report.ReclaimedBytes += item.SizeBytes
 	}
+
+	slog.Info("Finished deletion batch",
+		"deleted_count", len(report.DeletedItems),
+		"failed_count", len(report.FailedItems),
+		"reclaimed_bytes", report.ReclaimedBytes,
+	)
 
 	return report, nil
 }

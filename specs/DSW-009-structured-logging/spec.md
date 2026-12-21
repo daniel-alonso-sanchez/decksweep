@@ -10,6 +10,6 @@ Añadir observabilidad y trazabilidad a DeckSweep mediante logs estructurados, p
 - **RF-4:** Instrumentación de eventos clave en `steam`, `scanner`, `steamapi`, `cleaner` y `ui`.
 
 ## 3. Criterios de Aceptación
-- [ ] **CA-1:** Los eventos se registran con atributos estructurados (clave-valor).
-- [ ] **CA-2:** Si el directorio de caché no existe, se crea automáticamente con permisos seguros.
-- [ ] **CA-3:** Las operaciones no fallan si hay un error al escribir en el archivo de log (tolerancia a fallos).
+- [x] **CA-1:** Los eventos se registran con atributos estructurados (clave-valor).
+- [x] **CA-2:** Si el directorio de caché no existe, se crea automáticamente con permisos seguros.
+- [x] **CA-3:** Las operaciones no fallan si hay un error al escribir en el archivo de log (tolerancia a fallos).

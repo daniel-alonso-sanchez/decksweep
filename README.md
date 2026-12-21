@@ -30,9 +30,19 @@
 ```
 El binario ejecutable quedará generado en `bin/decksweep`.
 
+También es posible compilar inyectando metadatos de versión mediante `-ldflags`:
+```bash
+go build -ldflags="-s -w -X main.Version=v1.0.0 -X main.Commit=$(git rev-parse --short HEAD) -X main.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" -o bin/decksweep ./cmd/decksweep
+```
+
 ### Ejecutar
 ```bash
 ./bin/decksweep
+```
+
+Para consultar los metadatos de versión y compilación sin inicializar el entorno gráfico:
+```bash
+./bin/decksweep --version
 ```
 
 ---
@@ -46,6 +56,35 @@ El binario ejecutable quedará generado en `bin/decksweep`.
    chmod +x decksweep
    ```
 4. Haz doble clic para ejecutarlo, o añádelo a Steam como juego no-Steam para lanzarlo directamente desde el Modo Juego (Gaming Mode).
+
+---
+
+## CI/CD, Releases y Distribución Multiplataforma
+
+### Pipeline de Integración Continua (CI)
+El repositorio cuenta con integración continua automatizada mediante **GitHub Actions** (`.github/workflows/ci.yml`):
+- **Triggers:** Pull Requests hacia `main` o `develop`, y pushes directos a `develop`.
+- **Suite de Pruebas:** Ejecuta `go test -v -race ./...` con detección de condiciones de carrera en Linux (`ubuntu-latest`).
+- **Matriz de Compilación Cruzada:** Verifica la compilación limpia sin advertencias en entornos nativos:
+  - Linux (`ubuntu-latest`) con soporte gráfico OpenGL/X11.
+  - Windows (`windows-latest`) con flags desacoplados de consola (`-H=windowsgui`).
+
+### Versionado Semántico y Releases Automatizadas
+El proceso de entrega continua (`.github/workflows/release.yml`) se dispara exclusivamente al realizar merge o push en la rama `main`:
+- **Gating por Conventional Commits:** El flujo analiza el historial de commits recientes:
+  - `fix:` incrementa la versión de parche (`PATCH`, v0.1.X).
+  - `feat:` incrementa la versión menor (`MINOR`, v0.X.0).
+  - `BREAKING CHANGE:` o `feat!:` / `fix!:` incrementa la versión mayor (`MAJOR`, vX.0.0).
+  - Commits sin impacto funcional (`chore:`, `docs:`, `ci:`, etc.) son detectados y **omiten automáticamente la creación de tags y la publicación de releases**, evitando versiones vacías.
+- **Etiquetado y Publicación:** Tras detectar un cambio que amerita bump, crea la etiqueta Git correspondiente y genera un nuevo **GitHub Release** con notas de cambios automáticas.
+
+### Descarga de Binarios y Empaquetado
+En cada release de GitHub se publican paquetes portables listos para descomprimir y ejecutar, sin dependencias externas:
+- 🐧 **Linux / Steam Deck (SteamOS):** `decksweep-vX.Y.Z-linux-amd64.tar.gz`
+  - Contiene el binario ejecutable `decksweep` optimizado (`-s -w`) y el acceso directo de escritorio `assets/decksweep.desktop`.
+- 🪟 **Windows 64-bit:** `decksweep-vX.Y.Z-windows-amd64.zip`
+  - Contiene `decksweep.exe` compilado con `-H=windowsgui` para arrancar directamente en modo GUI sin ventana de terminal secundaria.
+- 🔒 **Integridad (`checksums.txt`):** Archivo con las sumas de verificación SHA256 para comprobar la autenticidad e integridad de las descargas.
 
 ---
 

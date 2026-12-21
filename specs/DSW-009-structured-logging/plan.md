@@ -12,8 +12,8 @@ Creación de `pkg/logger` utilizando `log/slog` de Go con `io.MultiWriter` para 
 - `pkg/steamapi/client.go` — modificar: añadir trazas de acierto/fallo de API y caché.
 
 ## Pasos (Checklist TDD)
-- [ ] Test de inicialización de logger y escritura dual (RED).
-- [ ] Implementación de `pkg/logger/logger.go` (GREEN).
-- [ ] Instrumentación en paquetes de dominio.
-- [ ] Verificación completa con `go test -v -race ./...`.
-- [ ] Generar documento de cierre `tracing/tasks/DSW-009_closure.md`.
+- [x] Test de inicialización de logger y escritura dual (RED).
+- [x] Implementación de `pkg/logger/logger.go` (GREEN).
+- [x] Instrumentación en paquetes de dominio.
+- [x] Verificación completa con `go test -v -race ./...`.
+- [x] Generar documento de cierre `tracing/tasks/DSW-009_closure.md`.

@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
@@ -101,10 +102,12 @@ func (d *DashboardView) handleDelete(category scanner.StorageCategory, table *Ga
 	}
 
 	ShowConfirmDeleteDialog(d.Window, category, selected, func() {
+		slog.Info("User confirmed deletion action", "category", category, "count", len(selected))
 		d.StatusLabel.SetText("Eliminando archivos...")
 		go func() {
 			report, err := d.Cleaner.DeleteItems(selected)
 			if err != nil {
+				slog.Error("Cleaner DeleteItems returned error", "error", err)
 				dialog.ShowError(err, d.Window)
 				return
 			}
@@ -125,11 +128,13 @@ func (d *DashboardView) RescanCurrentLibrary() {
 		return
 	}
 
+	slog.Info("Triggering rescan for current library", "path", d.CurrentLib.Path)
 	d.StatusLabel.SetText("Escaneando biblioteca...")
 	go func() {
 		s := scanner.NewDefaultScanner()
 		res, err := s.ScanLibrary(d.CurrentLib, d.Registry)
 		if err != nil {
+			slog.Error("ScanLibrary failed during UI rescan", "path", d.CurrentLib.Path, "error", err)
 			dialog.ShowError(err, d.Window)
 			return
 		}
@@ -151,6 +156,7 @@ func (d *DashboardView) RescanCurrentLibrary() {
 		d.updateShaderSummary()
 		d.updateCompatSummary()
 		d.StatusLabel.SetText("Escaneo completado")
+		slog.Info("UI rescan completed successfully", "path", d.CurrentLib.Path)
 
 		// Asynchronously resolve orphan names via Steam API
 		d.resolveOrphanNames(res.ShaderItems, d.ShaderTable)
