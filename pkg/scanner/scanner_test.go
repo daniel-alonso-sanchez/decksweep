@@ -47,6 +47,15 @@ func TestStorageScanner(t *testing.T) {
 		t.Fatalf("failed to write dummy file: %v", err)
 	}
 
+	// 4. Non-numeric system cache folder (mesa_shader_cache) in shadercache
+	systemCache := filepath.Join(shaderDir, "mesa_shader_cache")
+	if err := os.MkdirAll(systemCache, 0755); err != nil {
+		t.Fatalf("failed to create dir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(systemCache, "mesa.bin"), make([]byte, 1024), 0644); err != nil {
+		t.Fatalf("failed to write dummy: %v", err)
+	}
+
 	// Registry only contains 1091500 as installed
 	registry := steam.NewInstalledAppRegistry()
 	registry.Apps["1091500"] = steam.InstalledApp{
@@ -60,8 +69,8 @@ func TestStorageScanner(t *testing.T) {
 		t.Fatalf("ScanLibrary failed: %v", err)
 	}
 
-	if result.TotalShadersBytes != 3072 {
-		t.Errorf("expected 3072 total shader bytes, got %d", result.TotalShadersBytes)
+	if result.TotalShadersBytes != 4096 {
+		t.Errorf("expected 4096 total shader bytes, got %d", result.TotalShadersBytes)
 	}
 	if result.TotalCompatBytes != 4096 {
 		t.Errorf("expected 4096 total compat bytes, got %d", result.TotalCompatBytes)
@@ -83,6 +92,11 @@ func TestStorageScanner(t *testing.T) {
 			foundHogwarts = true
 			if item.Status != ItemStatusOrphan {
 				t.Errorf("expected 990080 status to be orphan, got %s", item.Status)
+			}
+		}
+		if item.AppID == "mesa_shader_cache" {
+			if item.Status == ItemStatusOrphan {
+				t.Errorf("non-numeric folder mesa_shader_cache must NOT be orphan (got %s)", item.Status)
 			}
 		}
 	}

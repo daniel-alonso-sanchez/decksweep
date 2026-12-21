@@ -120,8 +120,14 @@ func (s *DefaultScanner) scanCategoryDir(dir string, category StorageCategory, r
 			status := ItemStatusOrphan
 			name := fmt.Sprintf("AppID %s", id)
 
-			// Check if synthetic non-Steam ID (typically > 2^31-1)
-			if parsedID, err := strconv.ParseUint(id, 10, 64); err == nil && parsedID > 2147483647 {
+			// Check if numeric AppID
+			parsedID, err := strconv.ParseUint(id, 10, 64)
+			if err != nil {
+				// Non-numeric system/driver folder (e.g. mesa_shader_cache, .cache)
+				status = ItemStatusNonSteam
+				name = fmt.Sprintf("Caché Sistema / No-Steam (%s)", id)
+			} else if parsedID > 2147483647 {
+				// Synthetic non-Steam shortcut ID
 				status = ItemStatusNonSteam
 				name = fmt.Sprintf("No-Steam (%s)", id)
 			} else if registry != nil && registry.IsInstalled(id) {

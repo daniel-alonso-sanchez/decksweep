@@ -71,10 +71,10 @@ func (c *JSONTitleCache) Set(appID string, name string) error {
 
 // Save writes the in-memory cache to the JSON file on disk atomically.
 func (c *JSONTitleCache) Save() error {
-	c.mu.RLock()
-	data, err := json.MarshalIndent(c.titles, "", "  ")
-	c.mu.RUnlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
 
+	data, err := json.MarshalIndent(c.titles, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal title cache: %w", err)
 	}
@@ -84,12 +84,24 @@ func (c *JSONTitleCache) Save() error {
 		return fmt.Errorf("failed to create cache dir: %w", err)
 	}
 
-	tmpFile := c.filePath + ".tmp"
-	if err := os.WriteFile(tmpFile, data, 0644); err != nil {
+	tmpFile, err := os.CreateTemp(dir, "appnames_*.tmp")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpName := tmpFile.Name()
+
+	if _, err := tmpFile.Write(data); err != nil {
+		tmpFile.Close()
+		_ = os.Remove(tmpName)
 		return fmt.Errorf("failed to write tmp cache file: %w", err)
 	}
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return fmt.Errorf("failed to close tmp cache file: %w", err)
+	}
 
-	if err := os.Rename(tmpFile, c.filePath); err != nil {
+	if err := os.Rename(tmpName, c.filePath); err != nil {
+		_ = os.Remove(tmpName)
 		return fmt.Errorf("failed to commit cache file: %w", err)
 	}
 

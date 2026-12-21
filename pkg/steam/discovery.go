@@ -57,10 +57,14 @@ func DiscoverSteamLibraries(customPaths []string) ([]LibraryFolder, error) {
 			return
 		}
 
+		total, free, _ := GetDiskUsage(clean)
+
 		seenPaths[clean] = true
 		libraries = append(libraries, LibraryFolder{
-			Path:  clean,
-			Label: label,
+			Path:       clean,
+			Label:      label,
+			TotalBytes: total,
+			FreeBytes:  free,
 		})
 	}
 
