@@ -1,0 +1,148 @@
+package test
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/dalonso/decksweep/pkg/cleaner"
+	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/dalonso/decksweep/pkg/steam"
+)
+
+func TestFullWorkflowE2E(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "decksweep_e2e_*")
+	if err != nil {
+		t.Fatalf("failed to create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	// Setup Lib 1 (Internal) and Lib 2 (MicroSD)
+	lib1 := filepath.Join(tempDir, "internal")
+	lib2 := filepath.Join(tempDir, "microsd")
+
+	steamapps1 := filepath.Join(lib1, "steamapps")
+	steamapps2 := filepath.Join(lib2, "steamapps")
+
+	if err := os.MkdirAll(steamapps1, 0755); err != nil {
+		t.Fatalf("failed to mkdir: %v", err)
+	}
+	if err := os.MkdirAll(steamapps2, 0755); err != nil {
+		t.Fatalf("failed to mkdir: %v", err)
+	}
+
+	// 1. Manifests: Cyberpunk on Lib1, Elden Ring on Lib2
+	manifestCyberpunk := `"AppState"
+{
+	"appid"		"1091500"
+	"name"		"Cyberpunk 2077"
+	"installdir"	"Cyberpunk 2077"
+	"SizeOnDisk"	"70000000000"
+}`
+	manifestElden := `"AppState"
+{
+	"appid"		"1245620"
+	"name"		"Elden Ring"
+	"installdir"	"ELDEN RING"
+	"SizeOnDisk"	"50000000000"
+}`
+
+	_ = os.WriteFile(filepath.Join(steamapps1, "appmanifest_1091500.acf"), []byte(manifestCyberpunk), 0644)
+	_ = os.WriteFile(filepath.Join(steamapps2, "appmanifest_1245620.acf"), []byte(manifestElden), 0644)
+
+	// 2. Storage on Lib1:
+	// - 1091500 (Installed on Lib1)
+	// - 1245620 (Installed on Lib2, but shaders live on Lib1 - Steam Deck behavior!)
+	// - 990080 (Orphaned - uninstalled game)
+	shaderDir1 := filepath.Join(steamapps1, "shadercache")
+	compatDir1 := filepath.Join(steamapps1, "compatdata")
+
+	_ = os.MkdirAll(filepath.Join(shaderDir1, "1091500"), 0755)
+	_ = os.WriteFile(filepath.Join(shaderDir1, "1091500", "cache.bin"), make([]byte, 5000), 0644)
+
+	_ = os.MkdirAll(filepath.Join(shaderDir1, "1245620"), 0755)
+	_ = os.WriteFile(filepath.Join(shaderDir1, "1245620", "cache.bin"), make([]byte, 3000), 0644)
+
+	_ = os.MkdirAll(filepath.Join(shaderDir1, "990080"), 0755)
+	_ = os.WriteFile(filepath.Join(shaderDir1, "990080", "cache.bin"), make([]byte, 8000), 0644)
+
+	_ = os.MkdirAll(filepath.Join(compatDir1, "990080"), 0755)
+	_ = os.WriteFile(filepath.Join(compatDir1, "990080", "pfx.bin"), make([]byte, 12000), 0644)
+
+	// Run Step 1: Discover
+	libs, err := steam.DiscoverSteamLibraries([]string{lib1, lib2})
+	if err != nil {
+		t.Fatalf("Discover failed: %v", err)
+	}
+
+	// Run Step 2: Global Registry
+	registry, err := steam.BuildGlobalAppRegistry(libs)
+	if err != nil {
+		t.Fatalf("BuildGlobalAppRegistry failed: %v", err)
+	}
+
+	// Verify both games are registered as installed
+	if !registry.IsInstalled("1091500") || !registry.IsInstalled("1245620") {
+		t.Fatalf("both games must be registered as installed")
+	}
+
+	// Run Step 3: Scan Lib1
+	sc := scanner.NewDefaultScanner()
+	scanResult, err := sc.ScanLibrary(steam.LibraryFolder{Path: lib1}, registry)
+	if err != nil {
+		t.Fatalf("ScanLibrary failed: %v", err)
+	}
+
+	// Verify that Elden Ring (1245620) is NOT marked as orphan, even though it was installed on Lib2!
+	for _, item := range scanResult.ShaderItems {
+		if item.AppID == "1245620" && item.Status != scanner.ItemStatusInstalled {
+			t.Errorf("cross-library game 1245620 must be ItemStatusInstalled, got %s", item.Status)
+		}
+		if item.AppID == "990080" && item.Status != scanner.ItemStatusOrphan {
+			t.Errorf("uninstalled game 990080 must be ItemStatusOrphan, got %s", item.Status)
+		}
+	}
+
+	// Run Step 4: Delete orphans
+	var toDelete []scanner.GameStorageItem
+	for _, item := range scanResult.ShaderItems {
+		if item.Status == scanner.ItemStatusOrphan {
+			toDelete = append(toDelete, item)
+		}
+	}
+	for _, item := range scanResult.CompatItems {
+		if item.Status == scanner.ItemStatusOrphan {
+			toDelete = append(toDelete, item)
+		}
+	}
+
+	cl := cleaner.NewDefaultCleaner()
+	report, err := cl.DeleteItems(toDelete)
+	if err != nil {
+		t.Fatalf("DeleteItems failed: %v", err)
+	}
+
+	// Expected reclaimed: 8000 (shader) + 12000 (compat) = 20000 bytes
+	if report.ReclaimedBytes != 20000 {
+		t.Errorf("expected 20000 reclaimed bytes, got %d", report.ReclaimedBytes)
+	}
+
+	// Verify files removed
+	if _, err := os.Stat(filepath.Join(shaderDir1, "990080")); !os.IsNotExist(err) {
+		t.Errorf("orphan shader 990080 should be deleted")
+	}
+	if _, err := os.Stat(filepath.Join(compatDir1, "990080")); !os.IsNotExist(err) {
+		t.Errorf("orphan compat 990080 should be deleted")
+	}
+
+	// Verify installed game files remain untouched
+	if _, err := os.Stat(filepath.Join(shaderDir1, "1091500", "cache.bin")); err != nil {
+		t.Errorf("Cyberpunk shaders must remain intact: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(shaderDir1, "1245620", "cache.bin")); err != nil {
+		t.Errorf("Elden Ring shaders must remain intact: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(steamapps1, "appmanifest_1091500.acf")); err != nil {
+		t.Errorf("Cyberpunk manifest must remain intact: %v", err)
+	}
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=DeckSweep
+Comment=Steam Shader & Compatdata Cleaner
+Exec=decksweep
+Icon=decksweep
+Terminal=false
+Type=Application
+Categories=Utility;Game;
+StartupNotify=true
