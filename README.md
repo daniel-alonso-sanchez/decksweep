@@ -84,7 +84,7 @@ En cada release de GitHub se publican paquetes portables listos para descomprimi
   - Contiene el binario ejecutable `decksweep` optimizado (`-s -w`) y el acceso directo de escritorio `assets/decksweep.desktop`.
 - 🪟 **Windows 64-bit:** `decksweep-vX.Y.Z-windows-amd64.zip`
   - Contiene `decksweep.exe` compilado con `-H=windowsgui` para arrancar directamente en modo GUI sin ventana de terminal secundaria.
-- 🔒 **Integridad (`checksums.txt`):** Archivo con las sumas de verificación SHA256 para comprobar la autenticidad e integridad de las descargas.
+- 🔒 **Integridad (`checksums.txt`):** Archivo con las sumas de verificación SHA256 para comprobar la autenticidad e integridad de las descargas..
 
 ---
 
