@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
+	"strconv"
 
 	"github.com/dalonso/decksweep/pkg/scanner"
 )
@@ -44,6 +44,11 @@ func (c *DefaultCleaner) ValidateItemPath(item scanner.GameStorageItem) error {
 		return fmt.Errorf("path mismatch: folder name %q does not match appid %q", baseName, item.AppID)
 	}
 
+	// AppID must be strictly numeric
+	if _, err := strconv.ParseUint(item.AppID, 10, 64); err != nil {
+		return fmt.Errorf("safety violation: folder %q is not a numeric Steam AppID", item.AppID)
+	}
+
 	// Parent folder must be shadercache or compatdata
 	parentDir := filepath.Base(filepath.Dir(cleanPath))
 	switch item.Category {
@@ -59,9 +64,9 @@ func (c *DefaultCleaner) ValidateItemPath(item scanner.GameStorageItem) error {
 		return fmt.Errorf("unknown category: %s", item.Category)
 	}
 
-	// Grandparent must be steamapps
+	// Grandparent must be strictly steamapps
 	grandparentDir := filepath.Base(filepath.Dir(filepath.Dir(cleanPath)))
-	if grandparentDir != "steamapps" && !strings.Contains(cleanPath, "steamapps") {
+	if grandparentDir != "steamapps" {
 		return fmt.Errorf("safety violation: folder %q is outside steamapps structure", cleanPath)
 	}
 

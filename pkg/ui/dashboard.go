@@ -183,6 +183,12 @@ func (d *DashboardView) resolveOrphanNames(items []scanner.GameStorageItem, tabl
 				updated = true
 			}
 		}
+		for i := range table.FilteredItems {
+			if title, ok := resolved[table.FilteredItems[i].AppID]; ok && title != "" {
+				table.FilteredItems[i].Name = title
+				updated = true
+			}
+		}
 		if updated {
 			table.List.Refresh()
 		}
@@ -213,12 +219,18 @@ func (d *DashboardView) BuildUI() fyne.CanvasObject {
 	browseBtn := widget.NewButton("📂 Añadir ruta...", func() {
 		dialog.ShowFolderOpen(func(lu fyne.ListableURI, err error) {
 			if err == nil && lu != nil {
+				total, free, _ := steam.GetDiskUsage(lu.Path())
 				newLib := steam.LibraryFolder{
-					Path:  lu.Path(),
-					Label: "Manual",
+					Path:       lu.Path(),
+					Label:      "Manual",
+					TotalBytes: total,
+					FreeBytes:  free,
 				}
 				d.Libraries = append(d.Libraries, newLib)
 				d.CurrentLib = newLib
+				if reg, err := steam.BuildGlobalAppRegistry(d.Libraries); err == nil {
+					d.Registry = reg
+				}
 				d.RescanCurrentLibrary()
 			}
 		}, d.Window)

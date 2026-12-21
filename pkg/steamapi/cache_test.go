@@ -3,6 +3,7 @@ package steamapi
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 )
 
@@ -48,4 +49,18 @@ func TestJSONTitleCache(t *testing.T) {
 	if name, found := cache2.Get("1091500"); !found || name != "Cyberpunk 2077" {
 		t.Errorf("expected reloaded name 'Cyberpunk 2077', got %s", name)
 	}
+
+	// 5. Concurrent Save stress test
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			_ = cache2.Set(string(rune('A'+idx)), "Game")
+			if err := cache2.Save(); err != nil {
+				t.Errorf("concurrent save failed: %v", err)
+			}
+		}(i)
+	}
+	wg.Wait()
 }

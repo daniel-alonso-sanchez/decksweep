@@ -87,6 +87,28 @@ func TestCleanerValidationAndDeletion(t *testing.T) {
 		t.Errorf("expected traversalItem to fail validation")
 	}
 
+	// Test Critical 1: Nested folder with steamapps in parent but wrong grandparent
+	fakeNestedItem := scanner.GameStorageItem{
+		AppID:     "1091500",
+		Category:  scanner.CategoryShaderCache,
+		Path:      filepath.Join(tempDir, "steamapps", "custom_folder", "sub", "shadercache", "1091500"),
+		SizeBytes: 100,
+	}
+	if err := cleaner.ValidateItemPath(fakeNestedItem); err == nil {
+		t.Errorf("expected fakeNestedItem (grandparent != steamapps) to fail validation")
+	}
+
+	// Test Critical 2: Non-numeric folder name
+	nonNumericItem := scanner.GameStorageItem{
+		AppID:     "mesa_shader_cache",
+		Category:  scanner.CategoryShaderCache,
+		Path:      filepath.Join(shaderDir, "mesa_shader_cache"),
+		SizeBytes: 100,
+	}
+	if err := cleaner.ValidateItemPath(nonNumericItem); err == nil {
+		t.Errorf("expected non-numeric folder to fail validation")
+	}
+
 	// Deletion test
 	report, err := cleaner.DeleteItems([]scanner.GameStorageItem{validItem1, validItem2})
 	if err != nil {

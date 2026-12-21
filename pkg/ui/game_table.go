@@ -153,14 +153,32 @@ func (gt *GameTable) GetSelectedItems() []scanner.GameStorageItem {
 	return selected
 }
 
-// SelectAll selects or deselects all items.
+// SelectAll selects or deselects all items (or only filtered items if search is active).
 func (gt *GameTable) SelectAll(selected bool) {
-	for i := range gt.Items {
-		gt.Items[i].IsSelected = selected
+	isFiltered := len(gt.FilteredItems) != len(gt.Items)
+
+	if isFiltered {
+		filterMap := make(map[string]bool)
+		for _, it := range gt.FilteredItems {
+			filterMap[it.AppID] = true
+		}
+		for i := range gt.Items {
+			if filterMap[gt.Items[i].AppID] {
+				gt.Items[i].IsSelected = selected
+			}
+		}
+		for i := range gt.FilteredItems {
+			gt.FilteredItems[i].IsSelected = selected
+		}
+	} else {
+		for i := range gt.Items {
+			gt.Items[i].IsSelected = selected
+		}
+		for i := range gt.FilteredItems {
+			gt.FilteredItems[i].IsSelected = selected
+		}
 	}
-	for i := range gt.FilteredItems {
-		gt.FilteredItems[i].IsSelected = selected
-	}
+
 	gt.List.Refresh()
 	if gt.OnSelection != nil {
 		gt.OnSelection()
