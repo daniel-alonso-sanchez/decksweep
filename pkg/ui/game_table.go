@@ -52,6 +52,40 @@ type GameTable struct {
 	OnSelection   func()
 }
 
+type gameTableRow struct {
+	*fyne.Container
+	chk    *widget.Check
+	title  *widget.Label
+	appID  *widget.Label
+	status *widget.Label
+	size   *widget.Label
+}
+
+func newGameTableRow() *gameTableRow {
+	chk := widget.NewCheck("", nil)
+	title := widget.NewLabel("")
+	title.TextStyle = fyne.TextStyle{Bold: true}
+	appID := widget.NewLabel("")
+	status := widget.NewLabel("")
+	size := widget.NewLabel("")
+
+	c := container.NewBorder(
+		nil, nil,
+		container.NewHBox(chk, title),
+		container.NewHBox(status, size),
+		appID,
+	)
+
+	return &gameTableRow{
+		Container: c,
+		chk:       chk,
+		title:     title,
+		appID:     appID,
+		status:    status,
+		size:      size,
+	}
+}
+
 // NewGameTable initializes a new GameTable component.
 func NewGameTable(onSelectionChanged func()) *GameTable {
 	gt := &GameTable{
@@ -65,37 +99,21 @@ func NewGameTable(onSelectionChanged func()) *GameTable {
 			return len(gt.FilteredItems)
 		},
 		func() fyne.CanvasObject {
-			chk := widget.NewCheck("", nil)
-			title := widget.NewLabel("")
-			title.TextStyle = fyne.TextStyle{Bold: true}
-			appID := widget.NewLabel("")
-			status := widget.NewLabel("")
-			size := widget.NewLabel("")
-
-			return container.NewBorder(
-				nil, nil,
-				container.NewHBox(chk, title),
-				container.NewHBox(status, size),
-				appID,
-			)
+			return newGameTableRow()
 		},
 		func(i widget.ListItemID, o fyne.CanvasObject) {
 			if i < 0 || i >= len(gt.FilteredItems) {
 				return
 			}
+			row, ok := o.(*gameTableRow)
+			if !ok {
+				return
+			}
 			item := &gt.FilteredItems[i]
-			border := o.(*fyne.Container)
-			leftBox := border.Objects[0].(*fyne.Container)
-			chk := leftBox.Objects[0].(*widget.Check)
-			title := leftBox.Objects[1].(*widget.Label)
-			appID := border.Objects[2].(*widget.Label)
-			rightBox := border.Objects[1].(*fyne.Container)
-			status := rightBox.Objects[0].(*widget.Label)
-			size := rightBox.Objects[1].(*widget.Label)
 
-			chk.OnChanged = nil
-			chk.SetChecked(item.IsSelected)
-			chk.OnChanged = func(checked bool) {
+			row.chk.OnChanged = nil
+			row.chk.SetChecked(item.IsSelected)
+			row.chk.OnChanged = func(checked bool) {
 				item.IsSelected = checked
 				// Also update original items slice
 				for idx := range gt.Items {
@@ -109,19 +127,21 @@ func NewGameTable(onSelectionChanged func()) *GameTable {
 				}
 			}
 
-			title.SetText(item.Name)
-			appID.SetText(fmt.Sprintf("(%s)", item.AppID))
+			row.title.SetText(item.Name)
+			row.appID.SetText(fmt.Sprintf("(%s)", item.AppID))
 
 			switch item.Status {
 			case scanner.ItemStatusInstalled:
-				status.SetText("Instalado")
+				row.status.SetText("Instalado")
 			case scanner.ItemStatusOrphan:
-				status.SetText("Huérfano")
+				row.status.SetText("Huérfano")
 			case scanner.ItemStatusNonSteam:
-				status.SetText("No-Steam")
+				row.status.SetText("No-Steam")
+			default:
+				row.status.SetText("")
 			}
 
-			size.SetText(FormatBytes(item.SizeBytes))
+			row.size.SetText(FormatBytes(item.SizeBytes))
 		},
 	)
 
