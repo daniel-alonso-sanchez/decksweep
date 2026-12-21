@@ -38,16 +38,9 @@
 - Consumes: `docs/superpowers/specs/2026-12-21-gamepad-navigation-design.md`
 - Produces: Formal task tracking in `specs/DSW-011-gamepad-navigation/`
 
-- [ ] **Step 1: Create spec.md, plan.md, and tareas.md**
-
-Write specification and task tracking files aligning with DSW standards.
-
-- [ ] **Step 2: Verify governance test passes**
-
-Run: `go test -v ./test/... -run TestGovernance`
-Expected: PASS
-
-- [ ] **Step 3: Commit**
+- [x] **Step 1: Create spec.md, plan.md, and tareas.md**
+- [x] **Step 2: Verify governance test passes**
+- [x] **Step 3: Commit**
 
 ```bash
 git add specs/DSW-011-gamepad-navigation/
@@ -70,96 +63,11 @@ git commit -m "docs(specs): add DSW-011 specification and task definitions"
   - `GameTable.ToggleFocusedSelection()`
   - `GameTable.ResetFocus()`
 
-- [ ] **Step 1: Write failing unit tests in `pkg/ui/game_table_test.go`**
-
-```go
-func TestGameTable_FocusNavigation(t *testing.T) {
-    gt := NewGameTable(nil)
-    items := []scanner.GameStorageItem{
-        {AppID: "10", Name: "Game 1"},
-        {AppID: "20", Name: "Game 2"},
-    }
-    gt.SetItems(items)
-    
-    // Initial focus should be 0
-    if gt.FocusedIndex != 0 {
-        t.Fatalf("expected initial FocusedIndex 0, got %d", gt.FocusedIndex)
-    }
-
-    gt.FocusNext()
-    if gt.FocusedIndex != 1 {
-        t.Fatalf("expected FocusedIndex 1 after FocusNext, got %d", gt.FocusedIndex)
-    }
-
-    // Upper bound clamp
-    gt.FocusNext()
-    if gt.FocusedIndex != 1 {
-        t.Fatalf("expected FocusedIndex 1 clamped, got %d", gt.FocusedIndex)
-    }
-
-    gt.FocusPrevious()
-    if gt.FocusedIndex != 0 {
-        t.Fatalf("expected FocusedIndex 0 after FocusPrevious, got %d", gt.FocusedIndex)
-    }
-
-    // Lower bound clamp
-    gt.FocusPrevious()
-    if gt.FocusedIndex != 0 {
-        t.Fatalf("expected FocusedIndex 0 clamped, got %d", gt.FocusedIndex)
-    }
-}
-
-func TestGameTable_ToggleFocusedSelection(t *testing.T) {
-    selectionChanged := false
-    gt := NewGameTable(func() { selectionChanged = true })
-    items := []scanner.GameStorageItem{
-        {AppID: "10", Name: "Game 1", IsSelected: false},
-    }
-    gt.SetItems(items)
-
-    gt.ToggleFocusedSelection()
-    if !gt.FilteredItems[0].IsSelected {
-        t.Fatalf("expected item to be selected")
-    }
-    if !selectionChanged {
-        t.Fatalf("expected OnSelection callback to be invoked")
-    }
-
-    gt.ToggleFocusedSelection()
-    if gt.FilteredItems[0].IsSelected {
-        t.Fatalf("expected item to be deselected")
-    }
-}
-
-func TestGameTable_FocusBoundaries_EmptyList(t *testing.T) {
-    gt := NewGameTable(nil)
-    gt.SetItems([]scanner.GameStorageItem{})
-    
-    gt.FocusNext()
-    gt.FocusPrevious()
-    gt.ToggleFocusedSelection()
-
-    if gt.FocusedIndex != -1 {
-        t.Fatalf("expected FocusedIndex -1 on empty table, got %d", gt.FocusedIndex)
-    }
-}
-```
-
-- [ ] **Step 2: Run tests to verify failure**
-
-Run: `go test -v ./pkg/ui -run "TestGameTable_Focus.*|TestGameTable_ToggleFocusedSelection"`
-Expected: FAIL (fields/methods undefined)
-
-- [ ] **Step 3: Implement focus methods in `pkg/ui/game_table.go`**
-
-Implement `FocusedIndex`, `FocusNext()`, `FocusPrevious()`, `ToggleFocusedSelection()`, and update `SetItems` and `ApplyFilter` to call `ResetFocus()`. Sync with `gt.List.Select(gt.FocusedIndex)` and `gt.List.ScrollTo(gt.FocusedIndex)` when valid.
-
-- [ ] **Step 4: Run tests to verify they pass**
-
-Run: `go test -v ./pkg/ui -run "TestGameTable_Focus.*|TestGameTable_ToggleFocusedSelection"`
-Expected: PASS
-
-- [ ] **Step 5: Commit**
+- [x] **Step 1: Write failing unit tests in `pkg/ui/game_table_test.go`**
+- [x] **Step 2: Run tests to verify failure**
+- [x] **Step 3: Implement focus methods in `pkg/ui/game_table.go`**
+- [x] **Step 4: Run tests to verify they pass**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pkg/ui/game_table.go pkg/ui/game_table_test.go
@@ -224,21 +132,11 @@ func TestDashboardView_HandleKeyEvent(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify failure**
-
-Run: `go test -v ./pkg/ui -run TestDashboardView_HandleKeyEvent`
-Expected: FAIL (`HandleKeyEvent` undefined)
-
-- [ ] **Step 3: Implement `ActiveTable()` and `HandleKeyEvent()` in `pkg/ui/dashboard.go`**
-
-Route `fyne.KeyUp`, `fyne.KeyDown`, `fyne.KeyReturn`, `fyne.KeySpace` to active table methods. Set `d.Window.Canvas().SetOnTypedKey(func(ev *fyne.KeyEvent) { d.HandleKeyEvent(ev) })` inside `BuildUI()` if `d.Window != nil`.
-
-- [ ] **Step 4: Run tests to verify they pass**
-
-Run: `go test -v ./pkg/ui -run TestDashboardView_HandleKeyEvent`
-Expected: PASS
-
-- [ ] **Step 5: Commit**
+- [x] **Step 1: Write failing unit test for `HandleKeyEvent` in `pkg/ui/dashboard_test.go`**
+- [x] **Step 2: Run test to verify failure**
+- [x] **Step 3: Implement `ActiveTable()` and `HandleKeyEvent()` in `pkg/ui/dashboard.go`**
+- [x] **Step 4: Run tests to verify they pass**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pkg/ui/dashboard.go pkg/ui/dashboard_test.go
@@ -253,16 +151,16 @@ git commit -m "feat(ui): hook global key events for gamepad navigation in Dashbo
 - Create: `tracing/tasks/DSW-011_closure.md`
 - Modify: `specs/DSW-011-gamepad-navigation/tareas.md`
 
-- [ ] **Step 1: Run full test suite and race detector**
+- [x] **Step 1: Run full test suite and race detector**
 
 Run: `go test -race -v ./...`
 Expected: PASS with 0 race warnings.
 
-- [ ] **Step 2: Generate `tracing/tasks/DSW-011_closure.md` and mark tareas.md completed**
+- [x] **Step 2: Generate `tracing/tasks/DSW-011_closure.md` and mark tareas.md completed**
 
 Update task states with evidence of test execution.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add tracing/tasks/DSW-011_closure.md specs/DSW-011-gamepad-navigation/tareas.md

@@ -10,9 +10,9 @@ Extender `GameTable` con control de foco y selección mediante teclado/gamepad, 
 - `pkg/ui/dashboard_test.go`
 
 ## Pasos (Checklist TDD)
-- [ ] TDD: Pruebas unitarias de navegación y selección de foco en `GameTable` (RED).
-- [ ] Implementación de `FocusedIndex`, `FocusNext`, `FocusPrevious`, `ToggleFocusedSelection` y `ResetFocus` en `GameTable` (GREEN).
-- [ ] TDD: Pruebas unitarias de enrutamiento de teclas en `DashboardView` (RED).
-- [ ] Implementación de `ActiveTable` y `HandleKeyEvent` en `DashboardView` (GREEN).
-- [ ] Verificación completa con `go test -race -v ./...`.
-- [ ] Generar documento de cierre `tracing/tasks/DSW-011_closure.md`.
+- [x] TDD: Pruebas unitarias de navegación y selección de foco en `GameTable` (RED).
+- [x] Implementación de `FocusedIndex`, `FocusNext`, `FocusPrevious`, `ToggleFocusedSelection` y `ResetFocus` en `GameTable` (GREEN).
+- [x] TDD: Pruebas unitarias de enrutamiento de teclas en `DashboardView` (RED).
+- [x] Implementación de `ActiveTable` y `HandleKeyEvent` en `DashboardView` (GREEN).
+- [x] Verificación completa con `go test -race -v ./...`.
+- [x] Generar documento de cierre `tracing/tasks/DSW-011_closure.md`.

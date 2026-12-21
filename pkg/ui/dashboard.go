@@ -351,8 +351,12 @@ func (d *DashboardView) HandleKeyEvent(ev *fyne.KeyEvent) bool {
 		return false
 	}
 
-	// Do not intercept if a text entry widget currently has canvas focus
 	if d.Window != nil && d.Window.Canvas() != nil {
+		// Ignore keys if an overlay or modal dialog is currently displayed
+		if d.Window.Canvas().Overlays() != nil && d.Window.Canvas().Overlays().Top() != nil {
+			return false
+		}
+		// Do not intercept if a text entry widget currently has canvas focus
 		if _, isEntry := d.Window.Canvas().Focused().(*widget.Entry); isEntry {
 			return false
 		}

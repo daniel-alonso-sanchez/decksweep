@@ -254,3 +254,19 @@ func TestGameTable_FocusResetOnFilter(t *testing.T) {
 	}
 }
 
+func TestGameTable_FocusPrevious_WhenFocusedIndexNegative(t *testing.T) {
+	test.NewApp()
+	gt := NewGameTable(nil)
+	items := []scanner.GameStorageItem{
+		{AppID: "10", Name: "Game 1"},
+	}
+	gt.SetItems(items)
+	gt.FocusedIndex = -1
+
+	gt.FocusPrevious()
+	if gt.FocusedIndex != 0 {
+		t.Fatalf("expected FocusPrevious on populated list with index -1 to clamp to 0, got %d", gt.FocusedIndex)
+	}
+}
+
+

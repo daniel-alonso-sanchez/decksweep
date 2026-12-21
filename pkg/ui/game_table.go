@@ -188,6 +188,7 @@ func (gt *GameTable) ResetFocus() {
 	}
 	if gt.List != nil {
 		gt.List.Select(gt.FocusedIndex)
+		gt.List.ScrollTo(gt.FocusedIndex)
 	}
 }
 
@@ -214,6 +215,8 @@ func (gt *GameTable) FocusPrevious() {
 	}
 	if gt.FocusedIndex > 0 {
 		gt.FocusedIndex--
+	} else {
+		gt.FocusedIndex = 0
 	}
 	if gt.List != nil {
 		gt.List.Select(gt.FocusedIndex)

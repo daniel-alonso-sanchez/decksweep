@@ -11,6 +11,6 @@ Habilitar la navegación fluida y la selección de elementos en las listas de ju
 - **RF-5:** Enrutamiento centralizado de eventos de teclado en `DashboardView.HandleKeyEvent` hacia la tabla de la pestaña activa en pantalla.
 
 ## 3. Criterios de Aceptación
-- [ ] **CA-1:** `GameTable` mantiene el índice enfocado correcto y permite navegar arriba y abajo de forma circular o delimitada.
-- [ ] **CA-2:** La pulsación de Enter/Espacio conmuta `IsSelected` de la fila enfocada y notifica a `OnSelection`.
-- [ ] **CA-3:** Las pruebas unitarias pasan limpiamente sin entorno gráfico y con `go test -race -v ./...`.
+- [x] **CA-1:** `GameTable` mantiene el índice enfocado correcto y permite navegar arriba y abajo de forma circular o delimitada.
+- [x] **CA-2:** La pulsación de Enter/Espacio conmuta `IsSelected` de la fila enfocada y notifica a `OnSelection`.
+- [x] **CA-3:** Las pruebas unitarias pasan limpiamente sin entorno gráfico y con `go test -race -v ./...`.

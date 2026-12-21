@@ -5,6 +5,7 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
@@ -118,3 +119,31 @@ func TestDashboardView_HandleKeyEvent_IgnoresWhenEntryFocused(t *testing.T) {
 		t.Fatalf("expected FocusedIndex to remain 0, got %d", dv.ActiveTable().FocusedIndex)
 	}
 }
+
+func TestDashboardView_HandleKeyEvent_IgnoresWhenOverlayActive(t *testing.T) {
+	app := test.NewApp()
+	w := app.NewWindow("Test")
+	content := widget.NewLabel("Base")
+	w.SetContent(content)
+
+	dlg := dialog.NewInformation("Notice", "Some modal info", w)
+	dlg.Show()
+
+	dv := &DashboardView{
+		Window:      w,
+		ShaderTable: NewGameTable(nil),
+		CompatTable: NewGameTable(nil),
+	}
+	dv.ShaderTable.SetItems([]scanner.GameStorageItem{
+		{AppID: "10", Name: "Game 1"},
+	})
+
+	handled := dv.HandleKeyEvent(&fyne.KeyEvent{Name: fyne.KeyReturn})
+	if handled {
+		t.Fatalf("expected KeyReturn to be ignored when an overlay is active")
+	}
+	if dv.ActiveTable().FilteredItems[0].IsSelected {
+		t.Fatalf("expected item selection to NOT change while modal overlay is open")
+	}
+}
+
