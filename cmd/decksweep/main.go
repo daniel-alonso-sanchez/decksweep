@@ -13,13 +13,17 @@ import (
 )
 
 func main() {
+	if HandleVersionFlag() {
+		return
+	}
+
 	_, cleanup, logErr := logger.Init(logger.Options{})
 	if logErr != nil {
 		slog.Warn("Failed to initialize logger options", "error", logErr)
 	}
 	defer cleanup()
 
-	slog.Info("Starting DeckSweep application")
+	slog.Info("Starting DeckSweep application", "version", Version, "commit", Commit, "date", Date)
 
 	myApp := app.NewWithID("com.dalonso.decksweep")
 	myApp.Settings().SetTheme(ui.NewSteamDeckTheme())
