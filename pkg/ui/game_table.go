@@ -53,37 +53,51 @@ type GameTable struct {
 }
 
 type gameTableRow struct {
-	*fyne.Container
-	chk    *widget.Check
-	title  *widget.Label
-	appID  *widget.Label
-	status *widget.Label
-	size   *widget.Label
+	widget.BaseWidget
+	chk       *widget.Check
+	title     *widget.Label
+	appID     *widget.Label
+	status    *widget.Label
+	size      *widget.Label
+	container *fyne.Container
+}
+
+func (r *gameTableRow) CreateRenderer() fyne.WidgetRenderer {
+	return widget.NewSimpleRenderer(r.container)
 }
 
 func newGameTableRow() *gameTableRow {
 	chk := widget.NewCheck("", nil)
 	title := widget.NewLabel("")
 	title.TextStyle = fyne.TextStyle{Bold: true}
+	title.Truncation = fyne.TextTruncateEllipsis
+
 	appID := widget.NewLabel("")
+	appID.Importance = widget.LowImportance
+
 	status := widget.NewLabel("")
 	size := widget.NewLabel("")
+	size.TextStyle = fyne.TextStyle{Monospace: true}
+
+	rightBox := container.NewHBox(appID, status, size)
 
 	c := container.NewBorder(
 		nil, nil,
-		container.NewHBox(chk, title),
-		container.NewHBox(status, size),
-		appID,
+		chk,
+		rightBox,
+		title,
 	)
 
-	return &gameTableRow{
-		Container: c,
+	row := &gameTableRow{
 		chk:       chk,
 		title:     title,
 		appID:     appID,
 		status:    status,
 		size:      size,
+		container: c,
 	}
+	row.ExtendBaseWidget(row)
+	return row
 }
 
 // NewGameTable initializes a new GameTable component.
@@ -133,15 +147,20 @@ func NewGameTable(onSelectionChanged func()) *GameTable {
 			switch item.Status {
 			case scanner.ItemStatusInstalled:
 				row.status.SetText("Instalado")
+				row.status.Importance = widget.SuccessImportance
 			case scanner.ItemStatusOrphan:
 				row.status.SetText("Huérfano")
+				row.status.Importance = widget.WarningImportance
 			case scanner.ItemStatusNonSteam:
 				row.status.SetText("No-Steam")
+				row.status.Importance = widget.MediumImportance
 			default:
 				row.status.SetText("")
+				row.status.Importance = widget.MediumImportance
 			}
 
 			row.size.SetText(FormatBytes(item.SizeBytes))
+			row.Refresh()
 		},
 	)
 

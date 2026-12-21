@@ -3,7 +3,9 @@ package ui
 import (
 	"testing"
 
+	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/widget"
 	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
@@ -94,6 +96,46 @@ func TestGameTable_CreateAndUpdateItem(t *testing.T) {
 	}
 	if row.size.Text != FormatBytes(4000) {
 		t.Errorf("expected size '%s', got '%s'", FormatBytes(4000), row.size.Text)
+	}
+
+	if row.status.Importance != widget.SuccessImportance {
+		t.Errorf("expected status importance Success for installed, got %v", row.status.Importance)
+	}
+
+	// Verify gameTableRow implements fyne.Widget and returns children through renderer
+	var _ fyne.Widget = row
+	renderer := test.WidgetRenderer(row)
+	if renderer == nil {
+		t.Fatalf("expected non-nil widget renderer for gameTableRow")
+	}
+	objects := renderer.Objects()
+	if len(objects) == 0 {
+		t.Fatalf("expected renderer objects to be non-empty")
+	}
+
+	// Verify orphan status styling
+	gt.SetItems([]scanner.GameStorageItem{
+		{
+			AppID:     "990080",
+			Name:      "Hogwarts Legacy",
+			Status:    scanner.ItemStatusOrphan,
+			SizeBytes: 3500,
+		},
+	})
+	gt.List.UpdateItem(0, obj)
+	if row.status.Text != "Huérfano" {
+		t.Errorf("expected status 'Huérfano', got '%s'", row.status.Text)
+	}
+	if row.status.Importance != widget.WarningImportance {
+		t.Errorf("expected status importance Warning for orphan, got %v", row.status.Importance)
+	}
+
+	// Verify responsive layout at Steam Deck native screen width (1280px) and window width (840px)
+	for _, width := range []float32{840, 1280} {
+		row.Resize(fyne.NewSize(width, 40))
+		if row.Size().Width != width {
+			t.Errorf("expected row width %f, got %f", width, row.Size().Width)
+		}
 	}
 
 	// Test selection callback through row checkbox
