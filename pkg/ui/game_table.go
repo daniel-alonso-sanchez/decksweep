@@ -1,0 +1,178 @@
+package ui
+
+import (
+	"fmt"
+	"strings"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
+	"github.com/dalonso/decksweep/pkg/scanner"
+)
+
+// FilterItems filters items matching query in name or AppID.
+func FilterItems(items []scanner.GameStorageItem, query string) []scanner.GameStorageItem {
+	q := strings.TrimSpace(strings.ToLower(query))
+	if q == "" {
+		res := make([]scanner.GameStorageItem, len(items))
+		copy(res, items)
+		return res
+	}
+
+	var matched []scanner.GameStorageItem
+	for _, item := range items {
+		if strings.Contains(strings.ToLower(item.Name), q) || strings.Contains(item.AppID, q) {
+			matched = append(matched, item)
+		}
+	}
+	return matched
+}
+
+// SelectOnlyOrphans marks only orphaned items as selected.
+func SelectOnlyOrphans(items []scanner.GameStorageItem) []scanner.GameStorageItem {
+	res := make([]scanner.GameStorageItem, len(items))
+	for i, item := range items {
+		itemCopy := item
+		if itemCopy.Status == scanner.ItemStatusOrphan {
+			itemCopy.IsSelected = true
+		} else {
+			itemCopy.IsSelected = false
+		}
+		res[i] = itemCopy
+	}
+	return res
+}
+
+// GameTable manages the UI list of games for a specific tab.
+type GameTable struct {
+	Items         []scanner.GameStorageItem
+	FilteredItems []scanner.GameStorageItem
+	Container     *fyne.Container
+	List          *widget.List
+	OnSelection   func()
+}
+
+// NewGameTable initializes a new GameTable component.
+func NewGameTable(onSelectionChanged func()) *GameTable {
+	gt := &GameTable{
+		Items:         make([]scanner.GameStorageItem, 0),
+		FilteredItems: make([]scanner.GameStorageItem, 0),
+		OnSelection:   onSelectionChanged,
+	}
+
+	gt.List = widget.NewList(
+		func() int {
+			return len(gt.FilteredItems)
+		},
+		func() fyne.CanvasObject {
+			chk := widget.NewCheck("", nil)
+			title := widget.NewLabel("")
+			title.TextStyle = fyne.TextStyle{Bold: true}
+			appID := widget.NewLabel("")
+			status := widget.NewLabel("")
+			size := widget.NewLabel("")
+
+			return container.NewBorder(
+				nil, nil,
+				container.NewHBox(chk, title),
+				container.NewHBox(status, size),
+				appID,
+			)
+		},
+		func(i widget.ListItemID, o fyne.CanvasObject) {
+			if i < 0 || i >= len(gt.FilteredItems) {
+				return
+			}
+			item := &gt.FilteredItems[i]
+			border := o.(*fyne.Container)
+			leftBox := border.Objects[0].(*fyne.Container)
+			chk := leftBox.Objects[0].(*widget.Check)
+			title := leftBox.Objects[1].(*widget.Label)
+			appID := border.Objects[2].(*widget.Label)
+			rightBox := border.Objects[1].(*fyne.Container)
+			status := rightBox.Objects[0].(*widget.Label)
+			size := rightBox.Objects[1].(*widget.Label)
+
+			chk.OnChanged = nil
+			chk.SetChecked(item.IsSelected)
+			chk.OnChanged = func(checked bool) {
+				item.IsSelected = checked
+				// Also update original items slice
+				for idx := range gt.Items {
+					if gt.Items[idx].AppID == item.AppID {
+						gt.Items[idx].IsSelected = checked
+						break
+					}
+				}
+				if gt.OnSelection != nil {
+					gt.OnSelection()
+				}
+			}
+
+			title.SetText(item.Name)
+			appID.SetText(fmt.Sprintf("(%s)", item.AppID))
+
+			switch item.Status {
+			case scanner.ItemStatusInstalled:
+				status.SetText("Instalado")
+			case scanner.ItemStatusOrphan:
+				status.SetText("Huérfano")
+			case scanner.ItemStatusNonSteam:
+				status.SetText("No-Steam")
+			}
+
+			size.SetText(FormatBytes(item.SizeBytes))
+		},
+	)
+
+	gt.Container = container.NewStack(gt.List)
+	return gt
+}
+
+// SetItems updates table items and refreshes the list.
+func (gt *GameTable) SetItems(items []scanner.GameStorageItem) {
+	gt.Items = items
+	gt.FilteredItems = items
+	gt.List.Refresh()
+}
+
+// ApplyFilter updates filtered items and refreshes.
+func (gt *GameTable) ApplyFilter(query string) {
+	gt.FilteredItems = FilterItems(gt.Items, query)
+	gt.List.Refresh()
+}
+
+// GetSelectedItems returns all items currently marked as selected.
+func (gt *GameTable) GetSelectedItems() []scanner.GameStorageItem {
+	var selected []scanner.GameStorageItem
+	for _, item := range gt.Items {
+		if item.IsSelected {
+			selected = append(selected, item)
+		}
+	}
+	return selected
+}
+
+// SelectAll selects or deselects all items.
+func (gt *GameTable) SelectAll(selected bool) {
+	for i := range gt.Items {
+		gt.Items[i].IsSelected = selected
+	}
+	for i := range gt.FilteredItems {
+		gt.FilteredItems[i].IsSelected = selected
+	}
+	gt.List.Refresh()
+	if gt.OnSelection != nil {
+		gt.OnSelection()
+	}
+}
+
+// SelectOrphansOnly marks only orphans as selected.
+func (gt *GameTable) SelectOrphansOnly() {
+	gt.Items = SelectOnlyOrphans(gt.Items)
+	gt.FilteredItems = SelectOnlyOrphans(gt.FilteredItems)
+	gt.List.Refresh()
+	if gt.OnSelection != nil {
+		gt.OnSelection()
+	}
+}
