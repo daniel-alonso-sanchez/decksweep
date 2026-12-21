@@ -201,6 +201,27 @@ func (d *DashboardView) resolveOrphanNames(items []scanner.GameStorageItem, tabl
 	}()
 }
 
+// NewActionToolbar creates a toolbar with selection buttons on the left and an expanding search entry.
+func NewActionToolbar(table *GameTable) (fyne.CanvasObject, *widget.Entry) {
+	searchEntry := widget.NewEntry()
+	searchEntry.SetPlaceHolder("🔍 Filtrar juegos o AppID...")
+	searchEntry.OnChanged = table.ApplyFilter
+
+	buttons := container.NewHBox(
+		widget.NewButton("Seleccionar todo", func() { table.SelectAll(true) }),
+		widget.NewButton("✨ Marcar solo huérfanos", func() { table.SelectOrphansOnly() }),
+		widget.NewButton("Deseleccionar", func() { table.SelectAll(false) }),
+	)
+
+	toolbar := container.NewBorder(
+		nil, nil,
+		buttons, nil,
+		searchEntry,
+	)
+
+	return toolbar, searchEntry
+}
+
 // BuildUI constructs the main Fyne CanvasObject layout.
 func (d *DashboardView) BuildUI() fyne.CanvasObject {
 	// Top Header: Library selector
@@ -255,16 +276,7 @@ func (d *DashboardView) BuildUI() fyne.CanvasObject {
 	)
 
 	// Build Tab 1: Shader Cache
-	shaderSearch := widget.NewEntry()
-	shaderSearch.SetPlaceHolder("🔍 Filtrar juegos o AppID...")
-	shaderSearch.OnChanged = d.ShaderTable.ApplyFilter
-
-	shaderActionToolbar := container.NewHBox(
-		widget.NewButton("Seleccionar todo", func() { d.ShaderTable.SelectAll(true) }),
-		widget.NewButton("✨ Marcar solo huérfanos", func() { d.ShaderTable.SelectOrphansOnly() }),
-		widget.NewButton("Deseleccionar", func() { d.ShaderTable.SelectAll(false) }),
-		shaderSearch,
-	)
+	shaderActionToolbar, _ := NewActionToolbar(d.ShaderTable)
 
 	shaderBottomBar := container.NewBorder(
 		nil, nil,
@@ -280,16 +292,7 @@ func (d *DashboardView) BuildUI() fyne.CanvasObject {
 	)
 
 	// Build Tab 2: Compatdata
-	compatSearch := widget.NewEntry()
-	compatSearch.SetPlaceHolder("🔍 Filtrar juegos o AppID...")
-	compatSearch.OnChanged = d.CompatTable.ApplyFilter
-
-	compatActionToolbar := container.NewHBox(
-		widget.NewButton("Seleccionar todo", func() { d.CompatTable.SelectAll(true) }),
-		widget.NewButton("✨ Marcar solo huérfanos", func() { d.CompatTable.SelectOrphansOnly() }),
-		widget.NewButton("Deseleccionar", func() { d.CompatTable.SelectAll(false) }),
-		compatSearch,
-	)
+	compatActionToolbar, _ := NewActionToolbar(d.CompatTable)
 
 	compatWarningBanner := widget.NewLabel("⚠️ Aviso: Los prefijos de compatdata pueden contener partidas guardadas si el juego no usa Steam Cloud.")
 	compatWarningBanner.Importance = widget.WarningImportance
