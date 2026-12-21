@@ -1,11 +1,14 @@
 package test
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/daniel-alonso-sanchez/decksweep/pkg/cleaner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/logger"
 	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 	"github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
 )
@@ -144,5 +147,67 @@ func TestFullWorkflowE2E(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(steamapps1, "appmanifest_1091500.acf")); err != nil {
 		t.Errorf("Cyberpunk manifest must remain intact: %v", err)
+	}
+}
+
+func TestStructuredLoggingIntegration(t *testing.T) {
+	tempDir := t.TempDir()
+	logPath := filepath.Join(tempDir, "decksweep.log")
+
+	var consoleBuf bytes.Buffer
+	l, cleanup, err := logger.Init(logger.Options{
+		Level:       "DEBUG",
+		LogFilePath: logPath,
+		ConsoleOut:  &consoleBuf,
+	})
+	if err != nil {
+		t.Fatalf("failed to init logger: %v", err)
+	}
+	defer cleanup()
+
+	// Verify logger works directly
+	l.Info("integration test started", "test_id", "dsw-009")
+
+	// Trigger library discovery and cleaning to generate logs
+	if _, discErr := steam.DiscoverSteamLibraries(nil); discErr != nil {
+		t.Logf("DiscoverSteamLibraries notice: %v", discErr)
+	}
+
+	// Clean a dummy folder to verify cleaner logs
+	dummyDir := filepath.Join(tempDir, "steamapps", "shadercache", "12345")
+	if err := os.MkdirAll(dummyDir, 0755); err != nil {
+		t.Fatalf("failed to create dummy dir: %v", err)
+	}
+	cl := cleaner.NewDefaultCleaner()
+	if _, delErr := cl.DeleteItems([]scanner.GameStorageItem{
+		{
+			AppID:     "12345",
+			Path:      dummyDir,
+			Category:  scanner.CategoryShaderCache,
+			SizeBytes: 100,
+		},
+	}); delErr != nil {
+		t.Fatalf("DeleteItems failed: %v", delErr)
+	}
+
+	output := consoleBuf.String()
+	if !strings.Contains(output, "integration test started") {
+		t.Errorf("expected console log to contain test marker")
+	}
+	if !strings.Contains(output, "Starting item deletion batch") {
+		t.Errorf("expected console log to contain cleaner deletion batch")
+	}
+
+	// Verify file log persistence
+	fileBytes, err := os.ReadFile(logPath)
+	if err != nil {
+		t.Fatalf("failed to read log file: %v", err)
+	}
+	fileStr := string(fileBytes)
+	if !strings.Contains(fileStr, "Starting item deletion batch") {
+		t.Errorf("expected file log to contain deletion batch log")
+	}
+	if !strings.Contains(fileStr, "Successfully removed directory") {
+		t.Errorf("expected file log to contain successful removal log")
 	}
 }
