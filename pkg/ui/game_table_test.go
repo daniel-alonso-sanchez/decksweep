@@ -147,3 +147,126 @@ func TestGameTable_CreateAndUpdateItem(t *testing.T) {
 		t.Errorf("expected item to be selected")
 	}
 }
+
+func TestGameTable_FocusNavigation(t *testing.T) {
+	test.NewApp()
+	gt := NewGameTable(nil)
+	items := []scanner.GameStorageItem{
+		{AppID: "10", Name: "Game 1"},
+		{AppID: "20", Name: "Game 2"},
+	}
+	gt.SetItems(items)
+
+	// Initial focus should be 0
+	if gt.FocusedIndex != 0 {
+		t.Fatalf("expected initial FocusedIndex 0, got %d", gt.FocusedIndex)
+	}
+
+	gt.FocusNext()
+	if gt.FocusedIndex != 1 {
+		t.Fatalf("expected FocusedIndex 1 after FocusNext, got %d", gt.FocusedIndex)
+	}
+
+	// Upper bound clamp
+	gt.FocusNext()
+	if gt.FocusedIndex != 1 {
+		t.Fatalf("expected FocusedIndex 1 clamped, got %d", gt.FocusedIndex)
+	}
+
+	gt.FocusPrevious()
+	if gt.FocusedIndex != 0 {
+		t.Fatalf("expected FocusedIndex 0 after FocusPrevious, got %d", gt.FocusedIndex)
+	}
+
+	// Lower bound clamp
+	gt.FocusPrevious()
+	if gt.FocusedIndex != 0 {
+		t.Fatalf("expected FocusedIndex 0 clamped, got %d", gt.FocusedIndex)
+	}
+}
+
+func TestGameTable_ToggleFocusedSelection(t *testing.T) {
+	test.NewApp()
+	selectionChanged := false
+	gt := NewGameTable(func() { selectionChanged = true })
+	items := []scanner.GameStorageItem{
+		{AppID: "10", Name: "Game 1", IsSelected: false},
+	}
+	gt.SetItems(items)
+
+	gt.ToggleFocusedSelection()
+	if !gt.FilteredItems[0].IsSelected {
+		t.Fatalf("expected item to be selected")
+	}
+	if !gt.Items[0].IsSelected {
+		t.Fatalf("expected original item in Items slice to be selected")
+	}
+	if !selectionChanged {
+		t.Fatalf("expected OnSelection callback to be invoked")
+	}
+
+	gt.ToggleFocusedSelection()
+	if gt.FilteredItems[0].IsSelected {
+		t.Fatalf("expected item to be deselected")
+	}
+	if gt.Items[0].IsSelected {
+		t.Fatalf("expected original item in Items slice to be deselected")
+	}
+}
+
+func TestGameTable_FocusBoundaries_EmptyList(t *testing.T) {
+	test.NewApp()
+	gt := NewGameTable(nil)
+	gt.SetItems([]scanner.GameStorageItem{})
+
+	gt.FocusNext()
+	gt.FocusPrevious()
+	gt.ToggleFocusedSelection()
+
+	if gt.FocusedIndex != -1 {
+		t.Fatalf("expected FocusedIndex -1 on empty table, got %d", gt.FocusedIndex)
+	}
+}
+
+func TestGameTable_FocusResetOnFilter(t *testing.T) {
+	test.NewApp()
+	gt := NewGameTable(nil)
+	items := []scanner.GameStorageItem{
+		{AppID: "10", Name: "Game Alpha"},
+		{AppID: "20", Name: "Game Beta"},
+	}
+	gt.SetItems(items)
+	gt.FocusNext()
+	if gt.FocusedIndex != 1 {
+		t.Fatalf("expected FocusedIndex 1, got %d", gt.FocusedIndex)
+	}
+
+	// Filter to match only Game Alpha
+	gt.ApplyFilter("Alpha")
+	if gt.FocusedIndex != 0 {
+		t.Fatalf("expected FocusedIndex reset to 0, got %d", gt.FocusedIndex)
+	}
+
+	// Filter with 0 matches
+	gt.ApplyFilter("NonExistent")
+	if gt.FocusedIndex != -1 {
+		t.Fatalf("expected FocusedIndex -1 when empty filter, got %d", gt.FocusedIndex)
+	}
+}
+
+func TestGameTable_FocusPrevious_WhenFocusedIndexNegative(t *testing.T) {
+	test.NewApp()
+	gt := NewGameTable(nil)
+	items := []scanner.GameStorageItem{
+		{AppID: "10", Name: "Game 1"},
+	}
+	gt.SetItems(items)
+	gt.FocusedIndex = -1
+
+	gt.FocusPrevious()
+	if gt.FocusedIndex != 0 {
+		t.Fatalf("expected FocusPrevious on populated list with index -1 to clamp to 0, got %d", gt.FocusedIndex)
+	}
+}
+
+
