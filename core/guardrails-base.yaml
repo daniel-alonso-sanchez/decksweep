@@ -1,0 +1,38 @@
+# guardrails-base.yaml — Reglas universales para DeckSweep
+version: "1.0.0"
+
+rules:
+  # CAPA 1 — Prompt-Level
+  - id: no-master-branch
+    layer: prompt
+    severity: block
+    description: Nunca trabajar sobre ramas maestras (main, develop, tags de release)
+
+  - id: no-secrets-in-code
+    layer: prompt
+    severity: block
+    description: Secrets solo en variables de entorno o almacén seguro. Nunca en código ni repos.
+
+  - id: max-files-per-change
+    layer: prompt
+    severity: block
+    threshold: 3
+    description: Máximo 3 archivos modificados por cambio de IA. Si requiere más, dividir en pasos.
+
+  - id: max-lines-per-change
+    layer: prompt
+    severity: block
+    threshold: 100
+    description: Máximo 100 líneas nuevas por cambio de IA.
+
+  - id: diff-only-editing
+    layer: prompt
+    severity: block
+    threshold: 50
+    unit: lines-modified-in-existing-file
+    description: No reescribir archivos enteros. Solo diff quirúrgico. Si >50 líneas modificadas, dividir en pasos.
+
+  - id: test-driven-development
+    layer: prompt
+    severity: block
+    description: Todo cambio de comportamiento exige test previo (TDD rojo -> verde).

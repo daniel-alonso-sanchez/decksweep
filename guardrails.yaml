@@ -1,0 +1,45 @@
+base: core/guardrails-base.yaml
+base_version: 1.0.0
+version: 1.0.0
+project: decksweep
+task_prefix: DSW
+repo: ''
+monorepo: false
+rigor: estándar
+
+rules:
+  - id: tracing-closure-required
+    layer: pre-merge
+    severity: block
+    description: "Antes de mergear una rama feature/ o fix/, debe existir tracing/tasks/{task_code}_closure.md."
+    trigger: pre-merge
+    condition: "branch matches '^(feature|fix)/'"
+    check: "tracing/tasks/{task_code}_closure.md exists"
+    task_code_extraction: "DSW-[0-9]+"
+
+  - id: spec-approved-before-code
+    layer: pre-commit
+    severity: block
+    description: "El commit que incluye código de una rama con ID DSW-NNN exige specs/DSW-NNN-*/spec.md."
+    check: "specs/DSW-NNN-*/spec.md exists"
+    task_code_extraction: "DSW-[0-9]+"
+
+  - id: go:no-ignored-errors
+    layer: prompt
+    severity: block
+    description: "Prohibido ignorar errores de forma explícita (_ = err) sin tratamiento o log."
+    pattern: "_\\s*=\\s*err"
+    scope: generated-go-code
+
+  - id: go:no-production-panic
+    layer: prompt
+    severity: block
+    description: "Prohibido lanzar panic() en código de producción; devolver error idiomático."
+    pattern: "panic\\("
+    scope: generated-go-code
+
+  - id: go:safe-path-boundary
+    layer: prompt
+    severity: block
+    description: "Toda eliminación de directorio debe validar pertenencia estricta a shadercache o compatdata."
+    scope: cleaner
