@@ -36,6 +36,7 @@ type DashboardView struct {
 	CompatDeleteBtn *widget.Button
 
 	StatusLabel *widget.Label
+	Tabs        *container.AppTabs
 }
 
 // NewDashboardView builds the main Dashboard view.
@@ -316,16 +317,67 @@ func (d *DashboardView) BuildUI() fyne.CanvasObject {
 	)
 
 	// Tabs
-	tabs := container.NewAppTabs(
+	d.Tabs = container.NewAppTabs(
 		container.NewTabItem("⚡ Shader Cache", shaderContent),
 		container.NewTabItem("🍷 Compatdata (Prefijos Proton)", compatContent),
 	)
+
+	if d.Window != nil && d.Window.Canvas() != nil {
+		d.Window.Canvas().SetOnTypedKey(func(ev *fyne.KeyEvent) {
+			d.HandleKeyEvent(ev)
+		})
+	}
 
 	// Full Screen Border Layout
 	return container.NewBorder(
 		container.NewVBox(topBar, storageSection, widget.NewSeparator()),
 		d.StatusLabel,
 		nil, nil,
-		tabs,
+		d.Tabs,
 	)
+}
+
+// ActiveTable returns the GameTable corresponding to the currently active tab.
+func (d *DashboardView) ActiveTable() *GameTable {
+	if d.Tabs != nil && d.Tabs.SelectedIndex() == 1 {
+		return d.CompatTable
+	}
+	return d.ShaderTable
+}
+
+// HandleKeyEvent handles global key events for gamepad and keyboard list navigation.
+func (d *DashboardView) HandleKeyEvent(ev *fyne.KeyEvent) bool {
+	if ev == nil {
+		return false
+	}
+
+	if d.Window != nil && d.Window.Canvas() != nil {
+		// Ignore keys if an overlay or modal dialog is currently displayed
+		if d.Window.Canvas().Overlays() != nil && d.Window.Canvas().Overlays().Top() != nil {
+			return false
+		}
+		// Do not intercept if a text entry widget currently has canvas focus
+		if _, isEntry := d.Window.Canvas().Focused().(*widget.Entry); isEntry {
+			return false
+		}
+	}
+
+	table := d.ActiveTable()
+	if table == nil {
+		return false
+	}
+
+	switch ev.Name {
+	case fyne.KeyDown:
+		table.FocusNext()
+		return true
+	case fyne.KeyUp:
+		table.FocusPrevious()
+		return true
+	case fyne.KeyReturn, fyne.KeySpace:
+		table.ToggleFocusedSelection()
+		return true
+	default:
+		return false
+	}
 }

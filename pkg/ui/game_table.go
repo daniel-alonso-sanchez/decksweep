@@ -50,6 +50,7 @@ type GameTable struct {
 	Container     *fyne.Container
 	List          *widget.List
 	OnSelection   func()
+	FocusedIndex  int
 }
 
 type gameTableRow struct {
@@ -106,6 +107,7 @@ func NewGameTable(onSelectionChanged func()) *GameTable {
 		Items:         make([]scanner.GameStorageItem, 0),
 		FilteredItems: make([]scanner.GameStorageItem, 0),
 		OnSelection:   onSelectionChanged,
+		FocusedIndex:  -1,
 	}
 
 	gt.List = widget.NewList(
@@ -164,20 +166,99 @@ func NewGameTable(onSelectionChanged func()) *GameTable {
 		},
 	)
 
+	gt.List.OnSelected = func(id widget.ListItemID) {
+		gt.FocusedIndex = id
+	}
+
 	gt.Container = container.NewStack(gt.List)
 	return gt
+}
+
+// ResetFocus updates FocusedIndex to remain within valid bounds and selects it in List.
+func (gt *GameTable) ResetFocus() {
+	if len(gt.FilteredItems) == 0 {
+		gt.FocusedIndex = -1
+		if gt.List != nil {
+			gt.List.UnselectAll()
+		}
+		return
+	}
+	if gt.FocusedIndex < 0 || gt.FocusedIndex >= len(gt.FilteredItems) {
+		gt.FocusedIndex = 0
+	}
+	if gt.List != nil {
+		gt.List.Select(gt.FocusedIndex)
+		gt.List.ScrollTo(gt.FocusedIndex)
+	}
+}
+
+// FocusNext advances focus to the next item in the filtered list.
+func (gt *GameTable) FocusNext() {
+	if len(gt.FilteredItems) == 0 {
+		gt.FocusedIndex = -1
+		return
+	}
+	if gt.FocusedIndex < len(gt.FilteredItems)-1 {
+		gt.FocusedIndex++
+	}
+	if gt.List != nil {
+		gt.List.Select(gt.FocusedIndex)
+		gt.List.ScrollTo(gt.FocusedIndex)
+	}
+}
+
+// FocusPrevious moves focus to the previous item in the filtered list.
+func (gt *GameTable) FocusPrevious() {
+	if len(gt.FilteredItems) == 0 {
+		gt.FocusedIndex = -1
+		return
+	}
+	if gt.FocusedIndex > 0 {
+		gt.FocusedIndex--
+	} else {
+		gt.FocusedIndex = 0
+	}
+	if gt.List != nil {
+		gt.List.Select(gt.FocusedIndex)
+		gt.List.ScrollTo(gt.FocusedIndex)
+	}
+}
+
+// ToggleFocusedSelection toggles IsSelected for the currently focused item.
+func (gt *GameTable) ToggleFocusedSelection() {
+	if gt.FocusedIndex < 0 || gt.FocusedIndex >= len(gt.FilteredItems) {
+		return
+	}
+	target := &gt.FilteredItems[gt.FocusedIndex]
+	target.IsSelected = !target.IsSelected
+
+	for idx := range gt.Items {
+		if gt.Items[idx].AppID == target.AppID {
+			gt.Items[idx].IsSelected = target.IsSelected
+			break
+		}
+	}
+
+	if gt.List != nil {
+		gt.List.Refresh()
+	}
+	if gt.OnSelection != nil {
+		gt.OnSelection()
+	}
 }
 
 // SetItems updates table items and refreshes the list.
 func (gt *GameTable) SetItems(items []scanner.GameStorageItem) {
 	gt.Items = items
 	gt.FilteredItems = items
+	gt.ResetFocus()
 	gt.List.Refresh()
 }
 
 // ApplyFilter updates filtered items and refreshes.
 func (gt *GameTable) ApplyFilter(query string) {
 	gt.FilteredItems = FilterItems(gt.Items, query)
+	gt.ResetFocus()
 	gt.List.Refresh()
 }
 
