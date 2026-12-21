@@ -5,10 +5,10 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"github.com/dalonso/decksweep/pkg/cleaner"
-	"github.com/dalonso/decksweep/pkg/steam"
-	"github.com/dalonso/decksweep/pkg/steamapi"
-	"github.com/dalonso/decksweep/pkg/ui"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/cleaner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steamapi"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/ui"
 )
 
 func main() {

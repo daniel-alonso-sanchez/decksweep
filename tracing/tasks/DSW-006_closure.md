@@ -16,5 +16,5 @@
 === RUN   TestStorageBarProportions
 --- PASS: TestStorageBarProportions (0.00s)
 PASS
-ok  	github.com/dalonso/decksweep/pkg/ui	0.008s
+ok  	github.com/daniel-alonso-sanchez/decksweep/pkg/ui	0.008s
 ```

@@ -3,7 +3,7 @@ package ui
 import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
-	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
 // TabView represents an isolated view tab (Shader Cache or Compatdata).

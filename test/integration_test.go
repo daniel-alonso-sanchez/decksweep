@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dalonso/decksweep/pkg/cleaner"
-	"github.com/dalonso/decksweep/pkg/scanner"
-	"github.com/dalonso/decksweep/pkg/steam"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/cleaner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
 )
 
 func TestFullWorkflowE2E(t *testing.T) {

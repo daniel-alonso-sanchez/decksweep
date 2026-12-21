@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
 // DeletionReport summarizes the outcome of a batch deletion operation.

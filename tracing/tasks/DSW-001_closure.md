@@ -5,7 +5,7 @@
 - **Estado:** Hecha
 
 ## Resumen del Trabajo
-- Inicialización del repositorio Git y módulo Go `github.com/dalonso/decksweep`.
+- Inicialización del repositorio Git y módulo Go `github.com/daniel-alonso-sanchez/decksweep`.
 - Establecimiento de los 3 niveles del modelo de gobernanza adaptado:
   - Normativo: `CONSTITUTION.md`, `core/principles.md`, `core/process.md`.
   - Ejecutable: `guardrails.yaml` con prefijo `DSW` y herencia de `core/guardrails-base.yaml`.
@@ -18,5 +18,5 @@
 === RUN   TestGovernanceSetup
 --- PASS: TestGovernanceSetup (0.00s)
 PASS
-ok  	github.com/dalonso/decksweep/test	0.004s
+ok  	github.com/daniel-alonso-sanchez/decksweep/test	0.004s
 ```

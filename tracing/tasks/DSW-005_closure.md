@@ -15,5 +15,5 @@
 === RUN   TestCleanerValidationAndDeletion
 --- PASS: TestCleanerValidationAndDeletion (0.00s)
 PASS
-ok  	github.com/dalonso/decksweep/pkg/cleaner	1.014s
+ok  	github.com/daniel-alonso-sanchez/decksweep/pkg/cleaner	1.014s
 ```

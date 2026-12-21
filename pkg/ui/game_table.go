@@ -7,7 +7,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
-	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
 // FilterItems filters items matching query in name or AppID.

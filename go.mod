@@ -1,4 +1,4 @@
-module github.com/dalonso/decksweep
+module github.com/daniel-alonso-sanchez/decksweep
 
 go 1.27.5
 

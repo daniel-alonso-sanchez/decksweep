@@ -18,5 +18,5 @@
 === RUN   TestSteamAPIClient
 --- PASS: TestSteamAPIClient (0.01s)
 PASS
-ok  	github.com/dalonso/decksweep/pkg/steamapi	1.019s
+ok  	github.com/daniel-alonso-sanchez/decksweep/pkg/steamapi	1.019s
 ```

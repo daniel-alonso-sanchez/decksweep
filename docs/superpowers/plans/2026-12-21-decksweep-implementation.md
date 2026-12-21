@@ -52,10 +52,10 @@
 - Test: `test/governance_test.go`
 
 **Interfaces:**
-- Produces: Base repository structure, Go module `github.com/dalonso/decksweep`, executable guardrails with `DSW` prefix, and spec templates.
+- Produces: Base repository structure, Go module `github.com/daniel-alonso-sanchez/decksweep`, executable guardrails with `DSW` prefix, and spec templates.
 
 - [ ] **Step 1: Initialize Git repo and Go module**
-Run: `git init` and `go mod init github.com/dalonso/decksweep` in project root.
+Run: `git init` and `go mod init github.com/daniel-alonso-sanchez/decksweep` in project root.
 
 - [ ] **Step 2: Create governance documentation and guardrails**
 Write `CONSTITUTION.md`, `core/principles.md`, `core/process.md`, `core/guardrails-base.yaml`, `guardrails.yaml` (configured with `task_prefix: DSW`), `system-guardrails.md`, `AGENTS.md`, and `tech-stacks/go-fyne.md`.

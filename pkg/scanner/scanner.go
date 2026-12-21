@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/dalonso/decksweep/pkg/steam"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
 )
 
 // DefaultScanner implements the Scanner interface.

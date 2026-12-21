@@ -1,6 +1,6 @@
 package scanner
 
-import "github.com/dalonso/decksweep/pkg/steam"
+import "github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
 
 // StorageCategory identifies whether the data is shadercache or compatdata.
 type StorageCategory string

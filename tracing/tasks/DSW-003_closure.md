@@ -16,5 +16,5 @@
 === RUN   TestStorageScanner
 --- PASS: TestStorageScanner (0.00s)
 PASS
-ok  	github.com/dalonso/decksweep/pkg/scanner	1.015s
+ok  	github.com/daniel-alonso-sanchez/decksweep/pkg/scanner	1.015s
 ```

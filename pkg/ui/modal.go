@@ -7,7 +7,7 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
-	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
 // ShowConfirmDeleteDialog presents a confirmation modal before permanent deletion.

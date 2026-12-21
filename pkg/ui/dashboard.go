@@ -8,10 +8,10 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
-	"github.com/dalonso/decksweep/pkg/cleaner"
-	"github.com/dalonso/decksweep/pkg/scanner"
-	"github.com/dalonso/decksweep/pkg/steam"
-	"github.com/dalonso/decksweep/pkg/steamapi"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/cleaner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steamapi"
 )
 
 // DashboardView coordinates the primary user interface.

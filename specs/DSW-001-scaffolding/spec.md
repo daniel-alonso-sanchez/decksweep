@@ -4,7 +4,7 @@
 Establecer la estructura base del proyecto DeckSweep en Go, configurando el módulo Go oficial y los 3 niveles del modelo de gobernanza de IA adaptado (Normativo, Ejecutable y Prompt).
 
 ## 2. Requisitos Funcionales
-- **RF-1:** Módulo Go inicializado con el path `github.com/dalonso/decksweep`.
+- **RF-1:** Módulo Go inicializado con el path `github.com/daniel-alonso-sanchez/decksweep`.
 - **RF-2:** Documentos normativos presentes: `CONSTITUTION.md`, `core/principles.md`, `core/process.md`.
 - **RF-3:** Guardrails ejecutables configurados en `guardrails.yaml` con prefijo de proyecto `DSW`.
 - **RF-4:** Directorios de plantillas en `specs/_templates/` y directorios de trazabilidad en `tracing/`.

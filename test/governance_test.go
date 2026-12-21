@@ -12,7 +12,7 @@ func TestGovernanceSetup(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to read go.mod: %v", err)
 	}
-	if !strings.Contains(string(goModBytes), "module github.com/dalonso/decksweep") {
+	if !strings.Contains(string(goModBytes), "module github.com/daniel-alonso-sanchez/decksweep") {
 		t.Errorf("go.mod does not contain expected module path")
 	}
 

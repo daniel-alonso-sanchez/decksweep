@@ -19,5 +19,5 @@
 === RUN   TestFullWorkflowE2E
 --- PASS: TestFullWorkflowE2E (0.00s)
 PASS
-ok  	github.com/dalonso/decksweep/test	1.018s
+ok  	github.com/daniel-alonso-sanchez/decksweep/test	1.018s
 ```

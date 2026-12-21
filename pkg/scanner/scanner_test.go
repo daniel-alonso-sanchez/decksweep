@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dalonso/decksweep/pkg/steam"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/steam"
 )
 
 func TestStorageScanner(t *testing.T) {

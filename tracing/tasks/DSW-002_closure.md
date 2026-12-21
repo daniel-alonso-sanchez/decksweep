@@ -22,5 +22,5 @@
 === RUN   TestParseAppManifest
 --- PASS: TestParseAppManifest (0.00s)
 PASS
-ok  	github.com/dalonso/decksweep/pkg/steam	1.016s
+ok  	github.com/daniel-alonso-sanchez/decksweep/pkg/steam	1.016s
 ```

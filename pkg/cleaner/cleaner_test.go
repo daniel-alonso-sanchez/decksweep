@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
 func TestCleanerValidationAndDeletion(t *testing.T) {

@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/dalonso/decksweep/pkg/scanner"
+	"github.com/daniel-alonso-sanchez/decksweep/pkg/scanner"
 )
 
 func TestFilterAndSelectionLogic(t *testing.T) {
