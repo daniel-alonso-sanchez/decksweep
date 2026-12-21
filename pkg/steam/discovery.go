@@ -1,6 +1,7 @@
 package steam
 
 import (
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -42,6 +43,7 @@ func getCandidateVDFPaths() []string {
 
 // DiscoverSteamLibraries detects all available Steam libraries on the system.
 func DiscoverSteamLibraries(customPaths []string) ([]LibraryFolder, error) {
+	slog.Info("Discovering Steam libraries", "custom_count", len(customPaths))
 	seenPaths := make(map[string]bool)
 	var libraries []LibraryFolder
 
@@ -57,7 +59,10 @@ func DiscoverSteamLibraries(customPaths []string) ([]LibraryFolder, error) {
 			return
 		}
 
-		total, free, _ := GetDiskUsage(clean)
+		total, free, diskErr := GetDiskUsage(clean)
+		if diskErr != nil {
+			slog.Debug("Failed to get disk usage for library", "path", clean, "error", diskErr)
+		}
 
 		seenPaths[clean] = true
 		libraries = append(libraries, LibraryFolder{
@@ -66,6 +71,7 @@ func DiscoverSteamLibraries(customPaths []string) ([]LibraryFolder, error) {
 			TotalBytes: total,
 			FreeBytes:  free,
 		})
+		slog.Debug("Steam library detected", "path", clean, "label", label, "total_bytes", total, "free_bytes", free)
 	}
 
 	// 1. Process custom paths first
@@ -98,11 +104,13 @@ func DiscoverSteamLibraries(customPaths []string) ([]LibraryFolder, error) {
 		}
 	}
 
+	slog.Info("Finished library discovery", "found_count", len(libraries))
 	return libraries, nil
 }
 
 // BuildGlobalAppRegistry scans all libraries for appmanifest_*.acf and builds a global registry.
 func BuildGlobalAppRegistry(libraries []LibraryFolder) (*InstalledAppRegistry, error) {
+	slog.Info("Building global app registry", "libraries_count", len(libraries))
 	registry := NewInstalledAppRegistry()
 
 	for _, lib := range libraries {
@@ -118,6 +126,7 @@ func BuildGlobalAppRegistry(libraries []LibraryFolder) (*InstalledAppRegistry, e
 
 		entries, err := os.ReadDir(steamappsDir)
 		if err != nil {
+			slog.Warn("Failed to read steamapps directory", "path", steamappsDir, "error", err)
 			continue
 		}
 
@@ -131,6 +140,7 @@ func BuildGlobalAppRegistry(libraries []LibraryFolder) (*InstalledAppRegistry, e
 				filePath := filepath.Join(steamappsDir, name)
 				data, err := os.ReadFile(filePath)
 				if err != nil {
+					slog.Warn("Failed to read appmanifest file", "path", filePath, "error", err)
 					continue
 				}
 
@@ -138,10 +148,12 @@ func BuildGlobalAppRegistry(libraries []LibraryFolder) (*InstalledAppRegistry, e
 				if err == nil && app.AppID != "" {
 					app.LibraryPath = lib.Path
 					registry.Apps[app.AppID] = app
+					slog.Debug("Parsed app manifest", "app_id", app.AppID, "name", app.Name, "library", lib.Path)
 				}
 			}
 		}
 	}
 
+	slog.Info("Finished building global app registry", "apps_count", len(registry.Apps))
 	return registry, nil
 }

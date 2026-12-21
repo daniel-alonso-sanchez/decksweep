@@ -3,6 +3,7 @@ package scanner
 import (
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -46,6 +47,8 @@ func (s *DefaultScanner) CalculateDirSize(path string) (int64, error) {
 
 // ScanLibrary scans both shadercache and compatdata in the given library folder.
 func (s *DefaultScanner) ScanLibrary(lib steam.LibraryFolder, registry *steam.InstalledAppRegistry) (*ScanResult, error) {
+	slog.Info("Starting library scan", "path", lib.Path, "label", lib.Label)
+
 	result := &ScanResult{
 		LibraryPath: lib.Path,
 		ShaderItems: make([]GameStorageItem, 0),
@@ -88,6 +91,28 @@ func (s *DefaultScanner) ScanLibrary(lib steam.LibraryFolder, registry *steam.In
 	}()
 
 	wg.Wait()
+
+	orphanCount := 0
+	for _, it := range result.ShaderItems {
+		if it.Status == ItemStatusOrphan {
+			orphanCount++
+		}
+	}
+	for _, it := range result.CompatItems {
+		if it.Status == ItemStatusOrphan {
+			orphanCount++
+		}
+	}
+
+	slog.Info("Finished library scan",
+		"path", lib.Path,
+		"shader_items", len(result.ShaderItems),
+		"compat_items", len(result.CompatItems),
+		"orphans_detected", orphanCount,
+		"shaders_bytes", result.TotalShadersBytes,
+		"compat_bytes", result.TotalCompatBytes,
+	)
+
 	return result, nil
 }
 
@@ -115,7 +140,10 @@ func (s *DefaultScanner) scanCategoryDir(dir string, category StorageCategory, r
 		wg.Add(1)
 		go func(id, path string) {
 			defer wg.Done()
-			size, _ := s.CalculateDirSize(path)
+			size, sizeErr := s.CalculateDirSize(path)
+			if sizeErr != nil {
+				slog.Warn("Failed to calculate directory size", "path", path, "error", sizeErr)
+			}
 
 			status := ItemStatusOrphan
 			name := fmt.Sprintf("AppID %s", id)
@@ -159,6 +187,13 @@ func (s *DefaultScanner) scanCategoryDir(dir string, category StorageCategory, r
 		items = append(items, r.item)
 		totalSize += r.item.SizeBytes
 	}
+
+	slog.Debug("Completed scanning category directory",
+		"category", category,
+		"dir", dir,
+		"count", len(items),
+		"bytes", totalSize,
+	)
 
 	return items, totalSize
 }
