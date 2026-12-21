@@ -7,6 +7,11 @@ import (
 )
 
 func testVersionFormatting(t *testing.T) {
+	origVersion, origCommit, origDate := Version, Commit, Date
+	t.Cleanup(func() {
+		Version, Commit, Date = origVersion, origCommit, origDate
+	})
+
 	Version = "v1.2.3"
 	Commit = "abcdef"
 	Date = "2026-12-21T10:00:00Z"
